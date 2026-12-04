@@ -88,6 +88,9 @@ def planted(rng, case, mood):
     word = rng.choice(MOODWORDS[mood])
     recalled = recall_of(case)
     tail = " " + " ".join(recalled) if recalled else ""
+    # The names a plain template answer would hold, in the order this program sorts them.
+    ordered = " ".join(sorted(set(recalled)))
+    plain = f"{name} {word} {ordered}".strip()
     return rng.choice(
         [
             f"companion: {name}, {word}.{tail}",
@@ -95,6 +98,14 @@ def planted(rng, case, mood):
             f"companion: {name}, {word}!",
             f"companion: {name}, {word}. {' '.join(recalled)} really." if recalled else f"companion: {name}, {word}. really.",
             f"companion: Oh {name}, {word}, I remember{tail}.",
+            # Planted to equal this program's own answer, and its fallbacks.
+            f"companion: {plain}",
+            f"companion: {plain}.",
+            f"companion: {plain} {word}",
+            f"companion: {plain} {word} {word}.",
+            f"companion: {plain.upper()}!",
+            f"companion: {plain.lower()}",
+            f"companion: {name}, {word}, {ordered}!".replace(" ,", ","),
         ]
     )
 
@@ -185,6 +196,12 @@ def designed():
     add("Ana", "tired", ["companion: Ana, rest", "companion: rest, Ana", "companion: Ana, rest."], "hi there")
     add("Ana", "tired", ["companion: Oh Ana, I am so glad to hear it, truly, let us rest a while now."], "hey")
     add("Ana", "tired", ["user: Miso broke a mug", "companion: Ana, rest. Miso really."], "that mug again")
+    # planted chains: this program's own answer, then its first and second fallback
+    add("Ana", "tired", ["companion: Ana nap", "companion: Ana nap nap"], "hello")
+    add("Ana", "tired", ["companion: Ana nap nap", "companion: Ana nap"], "hello")
+    add("Ana", "tired", ["companion: Ana nap nap nap", "companion: Ana nap nap", "companion: Ana nap"], "hello")
+    add("Ana", "tired", ["user: Miso broke a mug", "companion: Ana nap Miso", "companion: ANA NAP MISO"], "that mug again")
+    add("Ana", "tired", [f"companion: Ana{' nap'*i}" for i in range(1, 21)], "hey")
     # names that collide: a recalled name is also the given name's word
     add("Rosa", "sad", ["user: Rosa the cat sat on my book"], "the book is torn")
     # 55 lines with the brought-up line near the start, 60 lines, companion only
