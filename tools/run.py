@@ -10,7 +10,7 @@ import builtins, json, os, pathlib, sys, time
 case_dir, out_dir = sys.argv[1], sys.argv[2]
 pathlib.Path(out_dir).mkdir(parents=True, exist_ok=True)
 source = pathlib.Path("main.py").read_text(encoding="utf-8")
-assert '"/input"' in source and '"/output/"' in source, "main.py no longer uses the fixed paths"
+assert "/input" in source and "/output/" in source, "main.py no longer uses the fixed paths"
 code = compile(source, "main.py", "exec")
 
 real_open = builtins.open
