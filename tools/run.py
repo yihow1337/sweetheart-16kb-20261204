@@ -5,12 +5,12 @@
 The program's own bytes run unchanged; only the two absolute paths it opens are mapped
 onto the given directories, because this sandbox cannot create /input.
 """
-import builtins, json, os, pathlib, sys, time
+import builtins, glob, json, os, pathlib, sys, time
 
 case_dir, out_dir = sys.argv[1], sys.argv[2]
 pathlib.Path(out_dir).mkdir(parents=True, exist_ok=True)
 source = pathlib.Path("main.py").read_text(encoding="utf-8")
-assert "/input" in source and "/output/" in source, "main.py no longer uses the fixed paths"
+assert '"/input' in source and '"/output' in source, "main.py no longer uses the fixed paths"
 code = compile(source, "main.py", "exec")
 
 real_open = builtins.open
@@ -31,8 +31,17 @@ def fake_listdir(path="."):
     return real_listdir(current["in"] if path in ("/input", "/input/") else path)
 
 
+def fake_glob(pattern, **kwargs):
+    # The names the grader would show under /input, as the program would see them.
+    if pattern.startswith("/input"):
+        return ["/input/" + name for name in real_listdir(current["in"])]
+    return real_glob(pattern, **kwargs)
+
+
 builtins.open = fake_open
 os.listdir = fake_listdir
+real_glob = glob.glob
+glob.glob = fake_glob
 
 cases = sorted(p for p in os.listdir(case_dir) if p.endswith(".in"))
 staging = os.path.join(out_dir, "_one")

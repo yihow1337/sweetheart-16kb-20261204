@@ -214,12 +214,12 @@ def designed():
     return out
 
 
-def main(target, count):
+def main(target, count, seed=20261204):
     pathlib.Path(target).mkdir(parents=True, exist_ok=True)
     for stale in os.listdir(target):
         if stale.endswith(".in"):
             os.remove(os.path.join(target, stale))
-    rng = random.Random(20261204)
+    rng = random.Random(seed)
     cases = designed()
     skipped = 0
     while len(cases) < count:
@@ -236,4 +236,4 @@ def main(target, count):
 
 
 if __name__ == "__main__":
-    main(sys.argv[1], int(sys.argv[2]) if len(sys.argv) > 2 else 2000)
+    main(*[sys.argv[1]] + [int(a) for a in sys.argv[2:]])
